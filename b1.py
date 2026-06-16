@@ -1,28 +1,21 @@
 
 class CoffeeOrder:
-    # Class Attribute - VAT dung chung cho toan he thong
     vat_rate = 0.10
-
-    # Ham khoi tao
     def __init__(self, table_number):
         self.table_number = table_number
         self.__total_amount = 0
 
-    # Them mon vao hoa don
     def add_item(self, price):
         if price > 0:
             self.__total_amount += price
 
-    # Property chi doc tong tien
     @property
     def total_amount(self):
         return self.__total_amount
 
-    # Tinh tong tien sau khi cong VAT
     def calculate_final_bill(self):
         return self.__total_amount * (1 + CoffeeOrder.vat_rate)
 
-    # Class Method cap nhat VAT cho toan bo hoa don
     @classmethod
     def update_vat_rate(cls, new_rate):
         if 0 <= new_rate <= 1:
@@ -31,10 +24,8 @@ class CoffeeOrder:
         else:
             print("VAT khong hop le!")
 
-# Tao hoa don cho 2 ban
 order_table1 = CoffeeOrder("Ban 1")
 order_table2 = CoffeeOrder("Ban 2")
-
 
 order_table1.add_item(50000)
 order_table1.add_item(25000)
