@@ -1,130 +1,78 @@
-members = [
-    {
-        "card_id": "RC01",
-        "name": "Nguyen Van A",
-        "points": 150
-    },
-    {
-        "card_id": "RC02",
-        "name": "Tran Thi B",
-        "points": 20
-    }
-]
 
-class MemberCard:
-    point_value_vnd = 1000
-    
-    def __init__(self, card_id, name, points):
-        self.card_id = card_id
-        self.name = name
-        self.__points = points 
-        self.__tier = 'Standard'
-        
+class CoffeeOrder:
+    # Class Attribute - VAT dung chung cho toan he thong
+    vat_rate = 0.10
+
+    # Ham khoi tao
+    def __init__(self, table_number):
+        self.table_number = table_number
+        self.__total_amount = 0
+
+    # Them mon vao hoa don
+    def add_item(self, price):
+        if price > 0:
+            self.__total_amount += price
+
+    # Property chi doc tong tien
     @property
-    def points(self):
-        return self.__points
+    def total_amount(self):
+        return self.__total_amount
 
-    @property
-    def tier(self):
-        return self.__tier
-    
-    @staticmethod
-    def is_valid_card_id(card_id):
-        if card_id.startswith("RC") and card_id[2:].isdigit() and len(card_id) == 4:
-            return True
-        return False
-    
-def tier_list(points):
-    if points >= 100:
-        return "VIP"
-    return "Standard"
+    # Tinh tong tien sau khi cong VAT
+    def calculate_final_bill(self):
+        return self.__total_amount * (1 + CoffeeOrder.vat_rate)
 
-def display_members(members):
-    for i, member in enumerate(members, start=1):
-        tier = tier_list(member['points'])
-        print(f"{i}. Mã: {member['card_id']} | Tên: {member['name']:<15} | Điểm: {member['points']:<3} | Hạng: {tier}")
-        
-def add_member(members):
-    print("--- ĐĂNG KÝ THẺ THÀNH VIÊN MỚI ---")
-    new_id = input("Nhập mã thẻ: ").upper()
-    if not MemberCard.is_valid_card_id(new_id):
-        print("Mã thẻ phải bắt đầu bằng chữ RC và theo sau là 2 chữ số tối đa 4 ký tự!")
-        return
-    for member in members:
-        if member["card_id"] == new_id:
-            print("Mã thẻ đã tồn tại trong hệ thống!")
-            print("Vui lòng kiểm tra lại.")
-            return
-    
-    new_name = input("Nhập tên khách hàng: ").strip()
-    
-    print("Đăng ký thẻ thành viên thành công!")
-    members.append({
-        "card_id": new_id,
-        "name": new_name,
-        "points": 0
-    })
-    
-def earn_points(bill_amount):
-    points_earned = int(bill_amount / 10000)
-    return points_earned
-    
-def member_earn(list):
-    print("--- KHÁCH MUA HÀNG - TÍCH ĐIỂM ---")
-    pay_id = input("Nhập mã thẻ: ").strip().upper()
-    
-    member = None
-    for m in list:
-        if m["card_id"] == pay_id:
-            member = m
-            break
-            
-    if not member:
-        print("Mã thẻ không tồn tại")
-        return
+    # Class Method cap nhat VAT cho toan bo hoa don
+    @classmethod
+    def update_vat_rate(cls, new_rate):
+        if 0 <= new_rate <= 1:
+            cls.vat_rate = new_rate
+            print(f"\nDa cap nhat VAT moi: {new_rate * 100}%")
+        else:
+            print("VAT khong hop le!")
 
-    try:
-        bill_amount = int(input("Nhập tổng tiền hóa đơn: "))
-        if bill_amount < 0:
-            print("Tổng tiền hóa đơn không được âm")
-            return
-    except ValueError:
-        print("Tổng tiền hóa đơn không hợp lệ")
-        return
-    
-    member['points'] = member.get('points', 0) + earn_points(bill_amount)
-    tier = tier_list(member['points'])
+# Tao hoa don cho 2 ban
+order_table1 = CoffeeOrder("Ban 1")
+order_table2 = CoffeeOrder("Ban 2")
 
-    print(f"\nKhách hàng: {member['name']}")
-    print(f"Hóa đơn: {bill_amount:,} VNĐ")
-    print(f"Số điểm tích lũy: {earn_points(bill_amount)}")
-    print(f"Tổng điểm hiện tại: {member['points']}")
-    print(f"Hạng thẻ hiện tại: {tier}")
 
-    
+order_table1.add_item(50000)
+order_table1.add_item(25000)
 
-while True:
-    print(""" 
-===== HỆ THỐNG THẺ THÀNH VIÊN RIKKEI COFFEE =====
-1. Xem danh sách thẻ thành viên
-2. Đăng ký thẻ mới
-3. Khách mua hàng (Tích điểm)
-4. Khách dùng điểm (Đổi ưu đãi)
-5. Cập nhật tỷ giá quy đổi điểm (Hệ thống)
-6. Thoát chương trình
-====================================================== 
-""")
-    
-    choice = input("Chọn chức năng (1-6): ").strip()
-    
-    if choice == "1":
-        display_members(members)
-    elif choice == "2":
-        add_member(members)
-    elif choice == "3":
-        member_earn(members)
-    elif choice == "6":
-        print("Cảm ơn bạn đã sử dụng hệ thống thẻ thành viên Rikkei Coffee!")
-        break
-    else:
-        print("Lựa chọn không hợp lệ vui lòng chọn lai!")
+order_table2.add_item(30000)
+order_table2.add_item(15000)
+
+print("===== HOA DON TRUOC KHI DOI VAT =====")
+print(f"{order_table1.table_number}: {order_table1.total_amount} VND")
+print(f"{order_table2.table_number}: {order_table2.total_amount} VND")
+
+print(f"VAT hien tai Ban 1: {order_table1.vat_rate}")
+print(f"VAT hien tai Ban 2: {order_table2.vat_rate}")
+
+# Thu gian lan sua tong tien
+print("\n===== KIEM TRA BAO MAT =====")
+
+try:
+    order_table1.total_amount = 0
+except AttributeError:
+    print("Khong the sua truc tiep tong tien hoa don!")
+
+print(f"So tien Ban 1 van la: {order_table1.total_amount} VND")
+
+CoffeeOrder.update_vat_rate(0.08)
+
+print("\n===== SAU KHI CAP NHAT VAT =====")
+print(f"VAT Ban 1: {order_table1.vat_rate}")
+print(f"VAT Ban 2: {order_table2.vat_rate}")
+
+print("\n===== HOA DON CUOI CUNG =====")
+print(
+    f"{order_table1.table_number}: "
+    f"{order_table1.calculate_final_bill()} VND"
+)
+
+print(
+    f"{order_table2.table_number}: "
+    f"{order_table2.calculate_final_bill()} VND"
+)
+
